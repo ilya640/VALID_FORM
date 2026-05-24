@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>VALID_FORM</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+        
+        form {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        
+        .field-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: inline-block;
+            width: 180px;
+            vertical-align: top;
+        }
+        
+        input,
+        select,
+        textarea {
+            margin: 2px 0;
+        }
+        
+        .radio-group label {
+            width: auto;
+            margin-right: 15px;
+        }
+        
+        hr {
+            margin: 20px 0;
+        }
+        
+        .error-message {
+            color: #d32f2f;
+            font-size: 12px;
+            margin-left: 10px;
+            display: inline-block;
+        }
+        
+        input.error,
+        select.error,
+        textarea.error {
+            border-color: #d32f2f;
+            background-color: #fff0f0;
+        }
+        
+        button {
+            margin-top: 10px;
+            padding: 6px 18px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Внесение сайта в каталог</h2>
+    <form id="catalogForm" action="https://fe.it-academy.by/TestForm.php" method="GET">
+        <div class="field-group">
+            <label>Название сайта:</label>
+            <input type="text" name="sitename" id="sitename">
+            <span class="error-message" id="error-sitename"></span>
+        </div>
+        <div class="field-group">
+            <label>URL сайта:</label>
+            <input type="text" name="siteurl" id="siteurl">
+            <span class="error-message" id="error-siteurl"></span>
+        </div>
+        <div class="field-group">
+            <label>Дата запуска сайта:</label>
+            <input type="date" name="launchdate" id="launchdate">
+            <span class="error-message" id="error-launchdate"></span>
+        </div>
+        <div class="field-group">
+            <label>Посетителей в сутки:</label>
+            <input type="number" name="visitors" id="visitors">
+            <span class="error-message" id="error-visitors"></span>
+        </div>
+        <div class="field-group">
+            <label>E-mail для связи:</label>
+            <input type="email" name="email" id="email">
+            <span class="error-message" id="error-email"></span>
+        </div>
+        <div class="field-group">
+            <label>Рубрика каталога:</label>
+            <select name="rubric" id="rubric">
+            <option value="" disabled selected>— выберите —</option>
+            <option value="health">здоровье</option>
+            <option value="home">домашний уют</option>
+            <option value="tech">бытовая техника</option>
+        </select>
+            <span class="error-message" id="error-rubric"></span>
+        </div>
+        <div class="field-group">
+            <label>Размещение:</label>
+            <div class="radio-group" style="display: inline-block;">
+                <label><input type="radio" name="placement" value="free"> бесплатное</label>
+                <label><input type="radio" name="placement" value="paid"> платное</label>
+                <label><input type="radio" name="placement" value="vip"> VIP</label>
+            </div>
+            <span class="error-message" id="error-placement"></span>
+        </div>
+        <div class="field-group">
+            <label>Разрешить отзывы:</label>
+            <label style="width: auto;"><input type="checkbox" name="allowreviews" id="allowreviews" value="yes"> Да</label>
+            <span class="error-message" id="error-allowreviews"></span>
+        </div>
+        <div class="field-group">
+            <label>Описание сайта:</label>
+            <textarea name="description" id="description" rows="3" cols="40"></textarea>
+            <span class="error-message" id="error-description"></span>
+        </div>
+        <hr>
+        <div class="field-group">
+            <button type="submit">Опубликовать</button>
+        </div>
+    </form>
+
+    <script>
+        (function() {
+            let form = document.getElementById('catalogForm');
+            let sitename = document.getElementById('sitename');
+            let siteurl = document.getElementById('siteurl');
+            let launchdate = document.getElementById('launchdate');
+            let visitors = document.getElementById('visitors');
+            let email = document.getElementById('email');
+            let rubric = document.getElementById('rubric');
+            let placementRadios = document.querySelectorAll('input[name="placement"]');
+            let allowReviews = document.getElementById('allowreviews');
+            let description = document.getElementById('description');
+
+            let err = {
+                sitename: document.getElementById('error-sitename'),
+                siteurl: document.getElementById('error-siteurl'),
+                launchdate: document.getElementById('error-launchdate'),
+                visitors: document.getElementById('error-visitors'),
+                email: document.getElementById('error-email'),
+                rubric: document.getElementById('error-rubric'),
+                placement: document.getElementById('error-placement'),
+                allowreviews: document.getElementById('error-allowreviews'),
+                description: document.getElementById('error-description')
+            };
+
+            function mark(el, isError) {
+                if (!el) return;
+                if (isError) el.classList.add('error');
+                else el.classList.remove('error');
+            }
+
+            function checkSitename() {
+                let v = sitename.value.trim();
+                let ok = v !== '';
+                err.sitename.innerText = ok ? '' : 'Обязательное поле';
+                mark(sitename, !ok);
+                return ok;
+            }
+
+            function checkUrl() {
+                let v = siteurl.value.trim();
+                if (v === '') {
+                    err.siteurl.innerText = 'Обязательное поле';
+                    mark(siteurl, true);
+                    return false;
+                }
+                let re = /^(https?:\/\/)([a-zA-Z0-9\-]+\.)+[a-zA-Z]{2,}(\/.*)?$/;
+                let ok = re.test(v);
+                err.siteurl.innerText = ok ? '' : 'Некорректный URL (http:// или https://)';
+                mark(siteurl, !ok);
+                return ok;
+            }
+
+            function checkDate() {
+                let v = launchdate.value;
+                if (v === '') {
+                    err.launchdate.innerText = 'Укажите дату';
+                    mark(launchdate, true);
+                    return false;
+                }
+                let selected = new Date(v);
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);
+                let ok = selected <= today;
+                err.launchdate.innerText = ok ? '' : 'Дата не может быть в будущем';
+                mark(launchdate, !ok);
+                return ok;
+            }
+
+            function checkVisitors() {
+                let v = visitors.value.trim();
+                if (v === '') {
+                    err.visitors.innerText = 'Обязательное поле';
+                    mark(visitors, true);
+                    return false;
+                }
+                let num = Number(v);
+                let ok = Number.isInteger(num) && num > 0;
+                err.visitors.innerText = ok ? '' : 'Целое положительное число';
+                mark(visitors, !ok);
+                return ok;
+            }
+
+            function checkEmail() {
+                let v = email.value.trim();
+                if (v === '') {
+                    err.email.innerText = 'Обязательное поле';
+                    mark(email, true);
+                    return false;
+                }
+                let re = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+                let ok = re.test(v);
+                err.email.innerText = ok ? '' : 'Некорректный email';
+                mark(email, !ok);
+                return ok;
+            }
+
+            function checkRubric() {
+                let ok = rubric.value !== '';
+                err.rubric.innerText = ok ? '' : 'Выберите рубрику';
+                mark(rubric, !ok);
+                return ok;
+            }
+
+            function checkPlacement() {
+                let checked = false;
+                for (let r of placementRadios)
+                    if (r.checked) {
+                        checked = true;
+                        break;
+                    }
+                let ok = checked;
+                err.placement.innerText = ok ? '' : 'Выберите вариант';
+                return ok;
+            }
+
+            function checkReviews() {
+                let ok = allowReviews.checked;
+                err.allowreviews.innerText = ok ? '' : 'Разрешите отзывы';
+                mark(allowReviews, !ok);
+                return ok;
+            }
+
+            function checkDescription() {
+                let v = description.value.trim();
+                if (v === '') {
+                    err.description.innerText = 'Обязательное поле';
+                    mark(description, true);
+                    return false;
+                }
+                let ok = v.length >= 5;
+                err.description.innerText = ok ? '' : 'Минимум 5 символов';
+                mark(description, !ok);
+                return ok;
+            }
+
+            function validateAll() {
+                return checkSitename() && checkUrl() && checkDate() && checkVisitors() &&
+                    checkEmail() && checkRubric() && checkPlacement() && checkReviews() && checkDescription();
+            }
+
+            function scrollToFirstError() {
+                let checks = [{
+                    id: 'sitename',
+                    fn: checkSitename
+                }, {
+                    id: 'siteurl',
+                    fn: checkUrl
+                }, {
+                    id: 'launchdate',
+                    fn: checkDate
+                }, {
+                    id: 'visitors',
+                    fn: checkVisitors
+                }, {
+                    id: 'email',
+                    fn: checkEmail
+                }, {
+                    id: 'rubric',
+                    fn: checkRubric
+                }, {
+                    id: 'placement',
+                    fn: checkPlacement
+                }, {
+                    id: 'allowreviews',
+                    fn: checkReviews
+                }, {
+                    id: 'description',
+                    fn: checkDescription
+                }];
+                for (let c of checks) {
+                    if (!c.fn()) {
+                        let el = document.getElementById(c.id);
+                        if (el) {
+                            el.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                            el.focus({
+                                preventScroll: false
+                            });
+                            if (c.id === 'placement') {
+                                let firstRadio = document.querySelector('input[name="placement"]');
+                                if (firstRadio) firstRadio.focus();
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+
+            sitename.addEventListener('blur', checkSitename);
+            siteurl.addEventListener('blur', checkUrl);
+            launchdate.addEventListener('blur', checkDate);
+            launchdate.addEventListener('change', checkDate);
+            visitors.addEventListener('blur', checkVisitors);
+            email.addEventListener('blur', checkEmail);
+            rubric.addEventListener('change', checkRubric);
+            description.addEventListener('blur', checkDescription);
+            for (let r of placementRadios) r.addEventListener('change', checkPlacement);
+            allowReviews.addEventListener('change', checkReviews);
+
+            sitename.addEventListener('input', function() {
+                if (err.sitename.innerText) checkSitename();
+            });
+            siteurl.addEventListener('input', function() {
+                if (err.siteurl.innerText) checkUrl();
+            });
+            visitors.addEventListener('input', function() {
+                if (err.visitors.innerText) checkVisitors();
+            });
+            email.addEventListener('input', function() {
+                if (err.email.innerText) checkEmail();
+            });
+            description.addEventListener('input', function() {
+                if (err.description.innerText) checkDescription();
+            });
+
+            form.addEventListener('submit', function(e) {
+                if (!validateAll()) {
+                    e.preventDefault();
+                    scrollToFirstError();
+                }
+            });
+
+            for (let k in err)
+                if (err[k]) err[k].innerText = '';
+                [sitename, siteurl, launchdate, visitors, email, rubric, description, allowReviews].forEach(el => {
+                if (el) mark(el, false);
+            });
+        })();
+    </script>
+</body>
+
+</html>
