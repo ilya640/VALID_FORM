@@ -105,11 +105,11 @@
         <div class="field-group">
             <label>Рубрика каталога:</label>
             <select name="rubric" id="rubric">
-            <option value="" disabled selected>— выберите —</option>
-            <option value="health">здоровье</option>
-            <option value="home">домашний уют</option>
-            <option value="tech">бытовая техника</option>
-        </select>
+                <option value="" disabled selected>— выберите —</option>
+                <option value="health">здоровье</option>
+                <option value="home">домашний уют</option>
+                <option value="tech">бытовая техника</option>
+            </select>
             <span class="error-message" id="error-rubric"></span>
         </div>
         <div class="field-group">
@@ -183,9 +183,14 @@
                     mark(siteurl, true);
                     return false;
                 }
-                let re = /^(https?:\/\/)([a-zA-Z0-9\-]+\.)+[a-zA-Z]{2,}(\/.*)?$/;
-                let ok = re.test(v);
-                err.siteurl.innerText = ok ? '' : 'Некорректный URL (http:// или https://)';
+                let ok = false;
+                try {
+                    let url = new URL(v);
+                    ok = (url.protocol === 'http:' || url.protocol === 'https:');
+                } catch (e) {
+                    ok = false;
+                }
+                err.siteurl.innerText = ok ? '' : 'Некорректный URL (должен начинаться с http:// или https://)';
                 mark(siteurl, !ok);
                 return ok;
             }
@@ -274,12 +279,21 @@
             }
 
             function validateAll() {
-                return checkSitename() && checkUrl() && checkDate() && checkVisitors() &&
-                    checkEmail() && checkRubric() && checkPlacement() && checkReviews() && checkDescription();
+                let validSitename = checkSitename();
+                let validUrl = checkUrl();
+                let validDate = checkDate();
+                let validVisitors = checkVisitors();
+                let validEmail = checkEmail();
+                let validRubric = checkRubric();
+                let validPlacement = checkPlacement();
+                let validReviews = checkReviews();
+                let validDescription = checkDescription();
+                return validSitename && validUrl && validDate && validVisitors &&
+                    validEmail && validRubric && validPlacement && validReviews && validDescription;
             }
 
             function scrollToFirstError() {
-                let checks = [{
+                let elements = [{
                     id: 'sitename',
                     fn: checkSitename
                 }, {
@@ -307,9 +321,9 @@
                     id: 'description',
                     fn: checkDescription
                 }];
-                for (let c of checks) {
-                    if (!c.fn()) {
-                        let el = document.getElementById(c.id);
+                for (let item of elements) {
+                    if (!item.fn()) {
+                        let el = document.getElementById(item.id);
                         if (el) {
                             el.scrollIntoView({
                                 behavior: 'smooth',
@@ -318,7 +332,7 @@
                             el.focus({
                                 preventScroll: false
                             });
-                            if (c.id === 'placement') {
+                            if (item.id === 'placement') {
                                 let firstRadio = document.querySelector('input[name="placement"]');
                                 if (firstRadio) firstRadio.focus();
                             }
@@ -362,9 +376,10 @@
                 }
             });
 
-            for (let k in err)
-                if (err[k]) err[k].innerText = '';
-                [sitename, siteurl, launchdate, visitors, email, rubric, description, allowReviews].forEach(el => {
+            for (let key in err) {
+                if (err[key]) err[key].innerText = '';
+            }
+            [sitename, siteurl, launchdate, visitors, email, rubric, description, allowReviews].forEach(el => {
                 if (el) mark(el, false);
             });
         })();
